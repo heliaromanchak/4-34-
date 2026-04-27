@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+background:url("https://i.pinimg.com/736x/aa/88/df/aa88df14f215d8d2c45aec64fd0b6e1c.jpg") center/cover no-repeat;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:-apple-system;
+}
+
+/* PHONE */
+
+.phone{
+width:360px;
+height:700px;
+border-radius:40px;
+overflow:hidden;
+background:url("https://i.pinimg.com/736x/8d/7b/81/8d7b81e64faa6714786a77f11995b53e.jpg") center/cover no-repeat;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+display:flex;
+flex-direction:column;
+}
+
+/* SCREENS */
+
+.screen{display:none;height:100%;}
+.active{display:flex;flex-direction:column;}
+
+/* TOP */
+
+.top{
+padding:15px;
+border-bottom:1px solid rgba(255,255,255,0.2);
+font-size:18px;
+color:#5a0f1a; /* 🔥 бордовый текст */
+backdrop-filter:blur(6px);
+}
+
+.param{margin-bottom:12px;}
+
+.btns{
+display:flex;
+gap:10px;
+margin-top:5px;
+}
+
+/* BUTTONS */
+
+.btn{
+padding:10px 16px;
+border-radius:20px;
+background:#5a0f1a;
+color:white;
+cursor:pointer;
+transition:0.2s;
+}
+
+.btn:active{
+transform:scale(0.95);
+}
+
+.activeBtn{
+background:#7a1b2b;
+}
+
+/* GRID */
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+padding:10px;
+flex:1;
+}
+
+.card{
+border-radius:15px;
+overflow:hidden;
+}
+
+.card img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* SCREEN 2 */
+
+.centerImg{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100%;
+position:relative;
+}
+
+.centerImg img{
+width:240px;
+border-radius:20px;
+}
+
+.shake{
+animation:shake 0.3s infinite;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+50%{transform:translateX(8px)}
+100%{transform:translateX(-8px)}
+}
+
+/* HEARTS */
+
+.heart{
+position:absolute;
+font-size:20px;
+animation:float 1.5s forwards;
+}
+
+@keyframes float{
+0%{transform:translateY(0);opacity:1;}
+100%{transform:translateY(-120px);opacity:0;}
+}
+
+/* CHAT */
+
+.chat{
+display:flex;
+flex-direction:column;
+height:100%;
+background:rgba(255,255,255,0.95);
+}
+
+.header{
+display:flex;
+align-items:center;
+gap:12px;
+padding:15px;
+border-bottom:1px solid #ddd;
+}
+
+.header img{
+width:60px;
+height:60px;
+border-radius:50%;
+}
+
+.header b{
+font-size:20px;
+}
+
+/* MESSAGES */
+
+.messages{
+flex:1;
+padding:10px;
+display:flex;
+flex-direction:column;
+}
+
+.msg{
+background:white;
+padding:12px;
+border-radius:15px;
+margin:5px 0;
+max-width:70%;
+opacity:0;
+transform:translateY(10px);
+transition:0.4s;
+}
+
+.show{
+opacity:1;
+transform:translateY(0);
+}
+
+/* INPUT */
+
+.inputBar{
+display:flex;
+gap:10px;
+padding:10px;
+border-top:1px solid #ddd;
+background:white;
+}
+
+.inputBar input{
+flex:1;
+padding:12px;
+border-radius:20px;
+border:1px solid #ddd;
+outline:none;
+}
+
+.send{
+background:black;
+color:white;
+border-radius:50%;
+width:40px;
+height:40px;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<!-- SCREEN 1 -->
+
+<div class="screen active" id="s1">
+
+<div class="top">
+
+<div class="param">
+Hair:
+<div class="btns">
+<div class="btn activeBtn" id="hairBtn" onclick="setHair()">Random</div>
+</div>
+</div>
+
+<div class="param">
+Personality:
+<div class="btns">
+<div class="btn" onclick="setPerson('cute')">Cute</div>
+<div class="btn" onclick="setPerson('calm')">Calm</div>
+<div class="btn" onclick="setPerson('dom')">Dominant</div>
+</div>
+</div>
+
+</div>
+
+<div class="grid" id="grid"></div>
+
+</div>
+
+<!-- SCREEN 2 -->
+
+<div class="screen" id="s2">
+<div class="centerImg" id="centerBox">
+<img id="girl">
+</div>
+</div>
+
+<!-- CHAT -->
+
+<div class="screen" id="chat">
+
+<div class="chat">
+
+<div class="header">
+<img id="avatar">
+<b>Sofia</b>
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="inputBar">
+<input type="text" placeholder="Message...">
+<div class="send">➤</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* DATA */
+
+const defaultImgs=[
+"https://i.pinimg.com/1200x/76/ed/1d/76ed1d0a6f96c9d06b56e254333760fe.jpg",
+"https://i.pinimg.com/736x/06/89/19/0689197f8d828222f3b53fada8f7a70c.jpg",
+"https://i.pinimg.com/736x/62/b0/d1/62b0d191e3fa9cd335b68cd7399c771b.jpg",
+"https://i.pinimg.com/736x/c0/34/5b/c0345beddae38ffc9cd454e1a3ec650e.jpg"
+]
+
+const blondeImgs=[
+"https://i.pinimg.com/736x/62/b0/d1/62b0d191e3fa9cd335b68cd7399c771b.jpg",
+"https://i.pinimg.com/736x/c0/34/5b/c0345beddae38ffc9cd454e1a3ec650e.jpg",
+"https://i.pinimg.com/736x/8f/3e/d3/8f3ed37242287d99a9f677a9729cae54.jpg",
+"https://i.pinimg.com/736x/59/ad/cb/59adcbb8161d4119f627830205a26aab.jpg"
+]
+
+function render(arr){
+grid.innerHTML=""
+arr.forEach(src=>{
+let d=document.createElement("div")
+d.className="card"
+d.innerHTML=`<img src="${src}">`
+grid.appendChild(d)
+})
+}
+
+render(defaultImgs)
+
+/* HAIR */
+
+let isBlonde=false
+
+function setHair(){
+isBlonde=!isBlonde
+
+if(isBlonde){
+hairBtn.innerText="Blonde ⚪"
+hairBtn.classList.add("activeBtn")
+render(blondeImgs)
+}else{
+hairBtn.innerText="Random"
+hairBtn.classList.remove("activeBtn")
+render(defaultImgs)
+}
+}
+
+/* PERSONALITY */
+
+function setPerson(type){
+
+if(type==="dom"){
+
+let img="https://i.pinimg.com/736x/8f/3e/d3/8f3ed37242287d99a9f677a9729cae54.jpg"
+
+switchScreen("s2")
+
+girl.src=img
+girl.classList.add("shake")
+
+confetti({particleCount:200,spread:120})
+
+for(let i=0;i<10;i++){
+let h=document.createElement("div")
+h.className="heart"
+h.innerText="❤️"
+h.style.left=Math.random()*80+"%"
+centerBox.appendChild(h)
+}
+
+setTimeout(()=>{
+startChat(img)
+},1500)
+
+}
+
+}
+
+/* CHAT */
+
+function startChat(img){
+
+switchScreen("chat")
+
+avatar.src=img
+messages.innerHTML=""
+
+let msgs=[
+"Hi! 🔥",
+"Maybe we should call?"
+]
+
+msgs.forEach((t,i)=>{
+let m=document.createElement("div")
+m.className="msg"
+m.innerText=t
+messages.appendChild(m)
+
+setTimeout(()=>m.classList.add("show"),i*800)
+})
+
+}
+
+/* NAV */
+
+function switchScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+}
+
+</script>
+
+</body>
+</html>
